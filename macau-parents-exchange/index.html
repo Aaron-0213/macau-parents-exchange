@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>澳門爸媽二手衫免費交流｜童話小衣櫥</title>
+<meta name="description" content="澳門爸媽免費二手衫交流：女童、男童、嬰兒、校服、媽媽爸爸衫，全部免費，Pinterest 瀑布流，半島、氹仔、路環交收。">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<style>
+  :root{
+    --red:#e60023; --red-dark:#c8001e; --pink:#ff6b9d; --pink-soft:#ffd6e8;
+    --blue:#7ec8f7; --yellow:#ffd93d; --ink:#3d2b3d; --muted:#7a6a7a;
+    --card:rgba(255,255,255,.86); --line:rgba(255,255,255,.9);
+    --shadow:0 10px 30px rgba(190,120,180,.22);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+    background:linear-gradient(180deg,#ffd6ec 0%,#ffe9f3 18%,#d6ecff 48%,#cdeaff 68%,#fff3c4 100%);
+    background-attachment:fixed;
+  }
+  /* ---------- 童話背景層（全部 pointer-events:none，唔會擋到撳掣） ---------- */
+  .fairy{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+  .moon{position:absolute; top:56px; right:7%; width:74px; height:74px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fffbe8,#ffe98a 70%); box-shadow:0 0 42px 14px rgba(255,233,138,.75)}
+  .rainbow{position:absolute; top:-70px; left:50%; transform:translateX(-50%); width:760px; height:380px; border-radius:50%;
+    background:conic-gradient(from 180deg at 50% 100%,#ff8fb3,#ffb84d,#fff176,#8ee6a0,#7ec8f7,#b388ff,#ff8fb3);
+    -webkit-mask:radial-gradient(circle at 50% 100%,transparent 58%,#000 59%); mask:radial-gradient(circle at 50% 100%,transparent 58%,#000 59%);
+    opacity:.48}
+  .castle{position:absolute; bottom:118px; left:50%; transform:translateX(-50%); width:min(680px,92vw); opacity:.34}
+  .cloud{position:absolute; background:#fff; border-radius:999px; opacity:.92; filter:blur(1px); animation:drift 36s linear infinite}
+  .cloud::before,.cloud::after{content:""; position:absolute; background:#fff; border-radius:50%}
+  .cloud::before{width:52px;height:52px; top:-24px; left:18px}
+  .cloud::after{width:36px;height:36px; top:-16px; right:20px}
+  .c1{width:130px;height:42px; top:120px; left:4%}
+  .c2{width:100px;height:34px; top:190px; right:10%; animation-duration:48s; animation-delay:-12s}
+  .c3{width:150px;height:44px; top:280px; left:16%; animation-duration:58s; animation-delay:-28s}
+  .c4{width:90px;height:32px; top:90px; left:58%; animation-duration:42s; animation-delay:-6s}
+  @keyframes drift{from{transform:translateX(-140px)} to{transform:translateX(110vw)}}
+  .star{position:absolute; width:7px; height:7px; background:#fff; border-radius:50%; box-shadow:0 0 10px 2px #fff; animation:twinkle 2.6s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.25; transform:scale(.7)} 50%{opacity:1; transform:scale(1.15)}}
+  .butterfly{position:absolute; font-size:30px; animation:fly 14s ease-in-out infinite}
+  .b1{top:34%; left:8%} .b2{top:22%; right:16%; animation-delay:-7s; font-size:24px}
+  @keyframes fly{0%,100%{transform:translate(0,0) rotate(-8deg)} 25%{transform:translate(26px,-22px) rotate(10deg)} 50%{transform:translate(10px,8px) rotate(-4deg)} 75%{transform:translate(-18px,-14px) rotate(8deg)}}
+  .hill{position:absolute; left:0; right:0; bottom:0; height:150px}
+  .hill.h1{background:#a8d8a0; border-radius:50% 50% 0 0 / 100% 100% 0 0; transform:translateY(70px) scaleX(1.2)}
+  .hill.h2{background:#8ecb8a; border-radius:50% 50% 0 0 / 100% 100% 0 0; transform:translateY(92px) scaleX(1.4); opacity:.9}
+  .hill.h3{background:#6fb96a; height:90px; transform:translateY(52px); border-radius:50% 50% 0 0 / 100% 100% 0 0}
+  /* ---------- 版面 ---------- */
+  .wrap{position:relative; z-index:1; max-width:1240px; margin:0 auto; padding:0 16px 90px}
+  header{position:sticky; top:0; z-index:20; margin:0 -16px; padding:12px 16px;
+    background:rgba(255,255,255,.78); backdrop-filter:blur(12px); border-bottom:1px solid var(--line)}
+  .topbar{display:flex; gap:12px; align-items:center; flex-wrap:wrap; max-width:1240px; margin:0 auto}
+  .logo{display:flex; align-items:center; gap:10px; font-size:22px; font-weight:900; letter-spacing:.5px; white-space:nowrap}
+  .logo .mark{width:42px; height:42px; border-radius:50%; display:grid; place-items:center; font-size:24px;
+    background:linear-gradient(135deg,#ff8fb3,#b388ff); box-shadow:0 6px 16px rgba(255,107,157,.4)}
+  .logo small{display:block; font-size:11px; color:var(--muted); font-weight:600; letter-spacing:2px}
+  .search{flex:1; min-width:180px; display:flex; background:#fff; border:2px solid #ffd6e8; border-radius:999px; overflow:hidden}
+  .search input{flex:1; border:0; outline:0; padding:11px 14px; font-size:15px; background:transparent}
+  .search button{border:0; background:var(--red); color:#fff; padding:0 18px; font-weight:700; cursor:pointer}
+  .btn{border:0; border-radius:999px; padding:10px 18px; font-size:14px; font-weight:800; cursor:pointer; white-space:nowrap}
+  .btn-red{background:var(--red); color:#fff; box-shadow:0 6px 16px rgba(230,0,35,.3)}
+  .btn-red:hover{background:var(--red-dark)}
+  .btn-ghost{background:#fff; color:var(--ink); border:2px solid #ffd6e8}
+  .btn-ghost:hover{border-color:var(--pink)}
+  .userchip{display:none; align-items:center; gap:8px; background:#fff; border:2px solid #ffd6e8; border-radius:999px; padding:5px 12px 5px 5px; font-weight:700}
+  .userchip .avatar{width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#7ec8f7,#b388ff); display:grid; place-items:center; color:#fff}
+  .demo-banner{display:none; margin:14px 0 0; padding:12px 16px; border-radius:14px; font-size:14px; line-height:1.6;
+    background:rgba(255,243,196,.92); border:2px dashed #e6a800; box-shadow:var(--shadow)}
+  .demo-banner.show{display:block}
+  .demo-banner b{color:#8a6d00}
+  .hero{text-align:center; padding:34px 12px 10px}
+  .hero h1{margin:0; font-size:clamp(28px,5vw,46px); line-height:1.15; text-shadow:0 2px 0 #fff}
+  .hero h1 span{background:linear-gradient(90deg,#ff6b9d,#b388ff,#4aa8e8); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .hero p{color:#6b5570; font-size:16px; margin:10px 0 0}
+  .hero .pill{display:inline-block; margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; box-shadow:var(--shadow)}
+  .filters{position:sticky; top:66px; z-index:15; padding:14px 0 8px}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 10px; scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; border:2px solid #fff; background:var(--card); border-radius:999px; padding:8px 15px; font-size:14px; font-weight:700; cursor:pointer; box-shadow:var(--shadow)}
+  .chip.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .row2{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .row2 select{border:2px solid #fff; background:var(--card); border-radius:999px; padding:9px 12px; font-size:14px; font-weight:700; box-shadow:var(--shadow); outline:none}
+  .count{margin-left:auto; font-size:13px; color:#6b5570; font-weight:700}
+  /* 瀑布流 */
+  .grid{columns:5 220px; column-gap:16px; margin-top:14px}
+  .card{break-inside:avoid; margin:0 0 16px; background:var(--card); border:1px solid var(--line); border-radius:20px; overflow:hidden;
+    box-shadow:0 8px 24px rgba(255,107,157,.18), 0 0 0 1px rgba(255,255,255,.6), 0 0 22px rgba(255,182,213,.35); cursor:pointer; transition:transform .18s}
+  .card:hover{transform:translateY(-3px)}
+  .thumb{position:relative; overflow:hidden; background:#f6e8f2}
+  .thumb img{width:100%; display:block; object-fit:cover}
+  .free{position:absolute; left:10px; top:10px; background:var(--red); color:#fff; font-size:12px; font-weight:900; padding:5px 10px; border-radius:999px; box-shadow:0 4px 10px rgba(0,0,0,.2)}
+  .heart{position:absolute; right:10px; top:10px; width:38px; height:38px; border-radius:50%; border:0; background:rgba(255,255,255,.94); font-size:18px; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.18); z-index:2}
+  .heart.saved{background:var(--red); color:#fff}
+  .card-body{padding:12px 13px 14px}
+  .card-body h3{margin:0 0 6px; font-size:15px; line-height:1.4}
+  .meta{font-size:13px; color:var(--muted); line-height:1.6}
+  .meta b{color:var(--ink)}
+  .tags{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+  .tag{font-size:12px; background:#fff0f6; border:1px solid #ffd6e8; padding:3px 8px; border-radius:999px; font-weight:700}
+  .empty{display:none; text-align:center; padding:50px 20px; background:var(--card); border-radius:20px; box-shadow:var(--shadow)}
+  .empty.show{display:block}
+  .how{margin-top:34px; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px}
+  .how div{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:var(--shadow)}
+  .how h3{margin:0 0 6px} .how p{margin:0; color:var(--muted); font-size:14px; line-height:1.6}
+  footer{text-align:center; color:#6b5570; font-size:13px; margin-top:36px; line-height:1.8}
+  /* Modal */
+  .overlay{position:fixed; inset:0; z-index:50; background:rgba(61,43,61,.55); backdrop-filter:blur(4px); display:none; align-items:flex-start; justify-content:center; padding:28px 14px; overflow:auto}
+  .overlay.show{display:flex}
+  .modal{background:#fff; border-radius:22px; width:100%; max-width:520px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.3); position:relative}
+  .modal.wide{max-width:640px}
+  .modal h2{margin:0 0 4px; font-size:21px}
+  .modal .sub{color:var(--muted); font-size:14px; margin:0 0 16px; line-height:1.6}
+  .close{position:absolute; right:14px; top:14px; width:34px; height:34px; border-radius:50%; border:0; background:#f3e8f3; font-size:17px; cursor:pointer}
+  .modal img.detail{width:100%; border-radius:16px; display:block; margin-bottom:14px}
+  .field{margin-bottom:12px}
+  .field label{display:block; font-size:13px; font-weight:800; margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%; border:2px solid #ead9ea; border-radius:12px; padding:11px 12px; font-size:15px; outline:none; font-family:inherit}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--pink)}
+  .field textarea{min-height:84px; resize:vertical}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .hint{font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5}
+  .btn-full{width:100%; padding:13px; font-size:16px; margin-top:6px}
+  .linklike{background:none; border:0; color:var(--red); font-weight:800; cursor:pointer; padding:0}
+  .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(80px); z-index:99; background:#3d2b3d; color:#fff;
+    padding:12px 20px; border-radius:999px; font-weight:700; opacity:0; transition:.25s; max-width:92vw; text-align:center}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  .preview{width:100%; border-radius:12px; display:none; margin-top:8px}
+  @media (max-width:640px){
+    .grid{columns:2 150px; column-gap:10px}
+    .card{margin-bottom:10px; border-radius:16px}
+    .filters{top:118px}
+    .logo{font-size:18px}
+    .hero{padding-top:22px}
+  }
+  @media (prefers-color-scheme:dark){
+    body{background:linear-gradient(180deg,#2b1b4d 0%,#3d2a6b 40%,#1f2a5e 70%,#3a2a5e 100%)}
+    :root{--ink:#f5eef5; --muted:#c9b8cc; --card:rgba(255,255,255,.12)}
+    .search,.chip,.row2 select,.btn-ghost,.userchip{background:rgba(255,255,255,.14); color:#fff}
+    .search input{color:#fff} .search input::placeholder{color:#d8c8da}
+    .modal{background:#2e2140; color:#f5eef5}
+    .field input,.field select,.field textarea{background:#241a33; color:#fff; border-color:#5a4a6b}
+  }
+</style>
+</head>
+<body>
+<div class="fairy" aria-hidden="true">
+  <div class="rainbow"></div><div class="moon"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>
+  <span class="star" style="top:12%;left:12%"></span><span class="star" style="top:18%;left:48%;animation-delay:-.8s"></span>
+  <span class="star" style="top:9%;right:22%;animation-delay:-1.4s"></span><span class="star" style="top:26%;left:28%;animation-delay:-.4s"></span>
+  <span class="star" style="top:32%;right:8%;animation-delay:-2s"></span><span class="star" style="top:15%;left:72%;animation-delay:-1s"></span>
+  <span class="star" style="top:40%;left:6%;animation-delay:-1.8s"></span><span class="star" style="top:38%;right:30%;animation-delay:-.6s"></span>
+  <svg class="castle" viewBox="0 0 680 220" fill="#7b5ea7" aria-hidden="true"><path d="M40 220V130l18-12V70l16-10V40l14-22 14 22v20l16 10v48l18 12v90H40zm150 0V110l20-14V60l18-12V24l16-24 16 24v24l18 12v36l20 14v110H190zm190 0V90l22-14V44l20-12V8l18-8 18 8v24l20 12v32l22 14v130H380zm170 0V110l20-14V60l18-12V24l16-24 16 24v24l18 12v36l20 14v110H550z"/></svg>
+  <span class="butterfly b1">🦋</span><span class="butterfly b2">🦋</span>
+  <div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <div class="logo"><span class="mark">👗</span><span>童話小衣櫥<small>澳門爸媽免費交流</small></span></div>
+      <div class="search"><input id="searchInput" type="search" placeholder="搵衫仔…例如：連身裙、校服、外套" aria-label="搜尋"><button id="searchBtn" type="button">搜尋</button></div>
+      <button class="btn btn-ghost" id="favBtn" type="button">♥ 我的收藏</button>
+      <button class="btn btn-red" id="postBtn" type="button">＋ 免費刊登</button>
+      <button class="btn btn-ghost" id="authBtn" type="button">登入／註冊</button>
+      <span class="userchip" id="userChip"><span class="avatar" id="userAvatar">爸</span><span id="userName">澳門爸媽</span><button class="linklike" id="logoutBtn" type="button" style="color:#7a6a7a">登出</button></span>
+    </div>
+  </header>
+
+  <div class="demo-banner" id="demoBanner">🧸 <b>示範模式：未接 Supabase，資料只保存在呢部機。</b><br>你而家睇到嘅 12 件衫、登入同刊登都係示範，關咗瀏覽器／換咗電話就唔見。想全澳門爸媽一齊用，請跟 README 接 Supabase（免費），填好 config.js 就自動變真實共用版。</div>
+
+  <section class="hero">
+    <h1>小朋友大得快，<span>靚衫免費傳落去</span> 👧👦</h1>
+    <p>澳門爸媽免費二手衫交流站 — 唔賣，淨係送。半島、氹仔、路環都交收到。</p>
+    <span class="pill" id="heroCount">載入緊衫仔…</span>
+  </section>
+
+  <section class="filters" aria-label="篩選">
+    <div class="chips" id="catChips"></div>
+    <div class="row2">
+      <select id="districtSel" aria-label="地區"><option value="">📍 全部地區</option><option>澳門半島</option><option>氹仔</option><option>路環</option></select>
+      <select id="condSel" aria-label="新舊"><option value="">✨ 全部新舊</option><option>九成新</option><option>八成新</option><option>七成新或以下</option></select>
+      <select id="sortSel" aria-label="排序"><option value="new">最新上架</option><option value="old">最早上架</option></select>
+      <span class="count" id="countLabel"></span>
+    </div>
+  </section>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+  <div class="empty" id="emptyBox"><h3>搵唔到啱嘅衫仔 🧺</h3><p>試下轉第二個分類、地區，或者清走搜尋字。<br>你有唔啱著嘅衫？登入後免費刊登，等下一個小朋友接手啦。</p><button class="btn btn-red" id="emptyPostBtn" type="button">＋ 免費刊登一件</button></div>
+
+  <section class="how">
+    <div><h3>1️⃣ 搵到啱嘅衫</h3><p>用分類、地區、搜尋搵衫，撳入去睇尺碼同交收地點。</p></div>
+    <div><h3>2️⃣ 撳「我想接收」</h3><p>登入後撳掣，話俾物主知你想要，再約時間地點交收。</p></div>
+    <div><h3>3️⃣ 免費交收</h3><p>全部免費，唔收錢。交收時檢查清楚，啱就帶走，唔啱都唔緊要。</p></div>
+    <div><h3>4️⃣ 你都有衫送出？</h3><p>影張相、填低尺碼同交收點，免費刊登，等佢哋繼續著。</p></div>
+  </section>
+
+  <footer>童話小衣櫥 · 澳門爸媽二手衫免費交流<br>全部物品免費 · 請勿轉售 · 交收時請注意安全，約喺人多嘅公共地方見面<br>示範模式下資料只存於你嘅瀏覽器；接通 Supabase 後先會全澳門共用。</footer>
+</div>
+
+<!-- 物品詳情 -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true">
+  <div class="modal wide">
+    <button class="close" data-close="detailOverlay" type="button">✕</button>
+    <img class="detail" id="dImg" alt="">
+    <h2 id="dTitle"></h2>
+    <p class="sub" id="dMeta"></p>
+    <p id="dDesc" style="line-height:1.7"></p>
+    <p style="line-height:1.8"><b>物主：</b><span id="dOwner"></span><br><b>交收地點：</b><span id="dPickup"></span><br><b>狀態：</b><span id="dStatus"></span></p>
+    <button class="btn btn-red btn-full" id="wantBtn" type="button">💌 我想接收呢件</button>
+    <button class="btn btn-ghost btn-full" id="detailFavBtn" type="button">♥ 收藏呢件</button>
+  </div>
+</div>
+
+<!-- 登入／註冊 -->
+<div class="overlay" id="authOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="close" data-close="authOverlay" type="button">✕</button>
+    <h2 id="authTitle">登入童話小衣櫥</h2>
+    <p class="sub" id="authSub">用電郵＋密碼登入，登入後先可以收藏同刊登。未有帳戶可以即刻註冊，免費。</p>
+    <div class="field"><label for="authName">顯示名稱（註冊時用）</label><input id="authName" placeholder="例如：陳媽媽"></div>
+    <div class="field"><label for="authEmail">電郵</label><input id="authEmail" type="email" placeholder="你嘅電郵" autocomplete="email"></div>
+    <div class="field"><label for="authPass">密碼（最少 6 位）</label><input id="authPass" type="password" placeholder="密碼" autocomplete="current-password"></div>
+    <button class="btn btn-red btn-full" id="authSubmit" type="button">登入</button>
+    <p style="text-align:center; font-size:14px; margin:14px 0 0"><span id="authSwitchText">未有帳戶？</span> <button class="linklike" id="authSwitch" type="button">去註冊</button></p>
+    <p class="hint" id="authHint">示範模式：登入只係喺呢部機記住你，唔會同步。接通 Supabase 後，呢度就係真正嘅會員登入。</p>
+  </div>
+</div>
+
+<!-- 刊登 -->
+<div class="overlay" id="postOverlay" role="dialog" aria-modal="true">
+  <div class="modal wide">
+    <button class="close" data-close="postOverlay" type="button">✕</button>
+    <h2>免費刊登一件衫</h2>
+    <p class="sub">影張相、寫低資料，㩒「刊登」就即刻上架。全部免費，請如實寫新舊同尺碼。</p>
+    <form id="postForm">
+      <div class="field"><label for="pTitle">標題 *</label><input id="pTitle" required maxlength="60" placeholder="例如：女童粉紅碎花連身裙"></div>
+      <div class="grid2">
+        <div class="field"><label for="pCat">分類 *</label><select id="pCat" required><option>0-12個月</option><option>1-2歲</option><option>2-4歲</option><option>女童</option><option>男童</option><option>校服</option><option>媽媽</option><option>爸爸</option></select></div>
+        <div class="field"><label for="pSize">尺碼 *</label><input id="pSize" required maxlength="30" placeholder="例如：110cm（3-4歲）"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="pDistrict">地區 *</label><select id="pDistrict" required><option>澳門半島</option><option>氹仔</option><option>路環</option></select></div>
+        <div class="field"><label for="pCond">新舊 *</label><select id="pCond" required><option>九成新</option><option>八成新</option><option>七成新或以下</option></select></div>
+      </div>
+      <div class="field"><label for="pPickup">交收地點 *</label><input id="pPickup" required maxlength="60" placeholder="例如：三盞燈附近"></div>
+      <div class="field"><label for="pDesc">描述</label><textarea id="pDesc" maxlength="300" placeholder="著過幾次？有冇污漬？洗乾淨未？"></textarea></div>
+      <div class="field"><label for="pFile">上傳圖片（可選）</label><input id="pFile" type="file" accept="image/*"><p class="hint">接通 Supabase 後會上傳去 item-images 圖片庫；示範模式會將圖片存喺呢部機（相太大可能會存唔到，嗰陣會用預設圖）。唔上傳都會用一張預設童裝圖。</p><img class="preview" id="pPreview" alt="圖片預覽"></div>
+      <button class="btn btn-red btn-full" type="submit">刊登（免費）</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="./app.js"></script>
+</body>
+</html>
