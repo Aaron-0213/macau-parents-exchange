@@ -256,6 +256,27 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
 .user-menu .who span{font-size:12.5px;color:var(--ink-3)}
 .user-menu button{width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:var(--ink)}
 .user-menu button:hover{background:var(--chip)}
+/* ---------- 站內私聊 ---------- */
+.conv-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:13px 15px;margin-bottom:10px;cursor:pointer;color:var(--ink)}
+.conv-row:hover{border-color:var(--ink-3)}
+.conv-main{flex:1;min-width:0}
+.conv-title{display:block;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-last{display:block;font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.conv-time{font-size:11.5px;color:var(--ink-3);flex-shrink:0}
+.chat-sheet{display:flex;flex-direction:column;height:88vh;max-height:88vh;overflow:hidden;padding:22px 20px 18px}
+@media(min-width:700px){.chat-sheet{height:640px}}
+.chat-head{padding-right:40px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.chat-head h2{font-size:19px}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px 2px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:78%;padding:9px 13px;border-radius:16px;font-size:14.5px;line-height:1.55;overflow-wrap:break-word}
+.bubble.me{align-self:flex-end;background:var(--red);color:#fff;border-bottom-right-radius:5px}
+.bubble.them{align-self:flex-start;background:var(--chip);color:var(--ink);border-bottom-left-radius:5px}
+.bubble .b-name{display:block;font-size:11px;opacity:.75;margin-bottom:2px;font-weight:700}
+.bubble .b-time{display:block;font-size:10.5px;opacity:.65;margin-top:3px;text-align:right}
+.chat-form{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.chat-form input{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 16px;font-size:15px;outline:0;min-width:0}
+.chat-form input:focus{border-color:var(--ink)}
+.chat-empty{text-align:center;color:var(--ink-3);font-size:13.5px;padding:26px 10px;line-height:1.7}
 /* Mobile overrides — kept last so they win over base rules */
 .loading-line{text-align:center;padding:44px 20px;color:var(--ink-2);font-size:15px}
 .post-preview{width:100%;border-radius:14px;margin-top:10px;display:none;max-height:240px;object-fit:cover}
@@ -297,6 +318,7 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
     </a>
     <button class="navbtn active hide-m" id="navHome" onclick="goHome(event)">首頁</button>
     <button class="navbtn hide-m" id="navSaved" onclick="showSaved()">我的收藏</button>
+    <button class="navbtn hide-m" id="navMsg" onclick="openMessages()">我的訊息</button>
     <div class="search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
       <input id="searchInput" type="search" placeholder="搜尋：連身衣、校服、90碼、氹仔…" oninput="render()">
@@ -364,7 +386,7 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
   <p>唔使錢、唔使寄件，約個大家都方便嘅地點面交就得。</p>
   <div class="how-grid">
     <div class="how-item"><div class="n">1</div><h3>睇啱就收藏</h3><p>用尺碼、年齡同地區篩選，睇啱心水衫仔撳「收藏」，再撳入去睇交收地點同新舊程度。</p></div>
-    <div class="how-item"><div class="n">2</div><h3>登入後聯絡物主</h3><p>登入（或者免費註冊）之後，就可以喺物品頁撳「我想接收」，同物主約時間地點。</p></div>
+    <div class="how-item"><div class="n">2</div><h3>登入後聯絡物主</h3><p>登入（或者免費註冊）之後，喺物品頁撳「聯絡物主」就可以站內私聊，同物主約時間地點，唔使交換私人聯絡方法。</p></div>
     <div class="how-item"><div class="n">3</div><h3>面交完成</h3><p>喺約好嘅地點見面交收，當場睇清楚先拎走。交收完記得返嚟將物品標記做「已送出」。</p></div>
   </div>
   <div class="rules">
@@ -381,6 +403,7 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
 <nav class="tabbar">
   <button class="on" id="tabHome" onclick="goHome(event)"><span style="font-size:19px">⌂</span>首頁</button>
   <button id="tabSaved" onclick="showSaved()"><span style="font-size:19px">♥</span>收藏</button>
+  <button id="tabMsg" onclick="openMessages()"><span style="font-size:19px">✉</span>訊息</button>
   <button onclick="openPost()"><span class="plus">＋</span>分享</button>
   <button onclick="handleAccountTap()"><span style="font-size:19px">👤</span><span id="tabAccountLabel">登入</span></button>
 </nav>
@@ -482,6 +505,32 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
   </div>
 </div>
 
+<!-- Messages list -->
+<div class="overlay" id="msgOverlay" onclick="if(event.target===this)closeMsgList()">
+  <div class="sheet">
+    <button class="x" onclick="closeMsgList()" aria-label="關閉">✕</button>
+    <h2>我的訊息</h2>
+    <p class="sub">你同其他爸媽嘅站內對話，撳入去可以睇晒成段對話同即時回覆，傾好交收時間地點。</p>
+    <div id="convList"><div class="loading-line">載入緊對話…</div></div>
+  </div>
+</div>
+
+<!-- Chat thread -->
+<div class="overlay" id="chatOverlay" onclick="if(event.target===this)closeChat()">
+  <div class="sheet chat-sheet">
+    <button class="x" onclick="closeChat()" aria-label="關閉">✕</button>
+    <div class="chat-head">
+      <h2 id="chatTitle">對話</h2>
+      <p class="sub" id="chatSub" style="margin:0"></p>
+    </div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <form class="chat-form" onsubmit="sendChatMsg(event)">
+      <input id="chatInput" type="text" placeholder="輸入訊息…" autocomplete="off" maxlength="500" aria-label="輸入訊息">
+      <button class="btn btn-red" type="submit">傳送</button>
+    </form>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -542,6 +591,13 @@ async function pbkdf2Hash(password, saltB64){
   var key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   var bits = await crypto.subtle.deriveBits({ name:"PBKDF2", salt: b64ToBytes(saltB64), iterations: 100000, hash:"SHA-256" }, key, 256);
   return bytesToB64(new Uint8Array(bits));
+}
+async function sha256Hex(str){
+  if(!window.crypto || !crypto.subtle) throw new Error("insecure-context");
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+  var bytes = new Uint8Array(buf); var s = "";
+  for(var i=0;i<bytes.length;i++) s += ("0" + bytes[i].toString(16)).slice(-2);
+  return s;
 }
 function hashEqual(a, b){
   a = String(a||""); b = String(b||"");
@@ -785,6 +841,7 @@ function openDetail(id){
   if(!it) return;
   var saved = !!savedIds[it.id];
   var isMine = isOwnerItem(it);
+  var isOwn = !!currentUser && String(it.owner_id || "").toLowerCase() === currentUser.email;
   var ownerBtns = "";
   if(isMine){
     ownerBtns = '<div class="owner-actions">'
@@ -800,21 +857,192 @@ function openDetail(id){
     + '<div class="detail-tags"><span class="meta-tag">'+esc(it.size)+'</span><span class="meta-tag">'+esc(it.cat)+'</span><span class="meta-tag">新舊：'+esc(it.cond)+'</span><span class="meta-tag">'+esc(fmtDate(it.created_at)||"新上架")+'</span></div>'
     + '<p class="detail-desc">'+esc(it.desc||"物主未寫描述。")+'</p>'
     + '<div class="detail-box">交收地區：<b>'+esc(it.area)+'</b><br>交收地點：<b>'+esc(it.place)+'</b><br>方式：<b>免費面交</b>（唔郵寄、唔收錢）</div>'
-    + (isMine
-      ? '<p class="contact-note">呢件係你刊登嘅衫。有人想要嗰陣，請直接喺你哋平時聯絡開嘅渠道約交收；送出之後撳下面「標記已送出」，件衫就會喺列表消失。</p>'
-      : '<button class="btn btn-red wfull" onclick="wantItem(\''+it.id+'\')">我想接收呢件衫</button>')
+    + (isOwn
+      ? '<p class="contact-note">呢件係你刊登嘅衫。有人想要嗰陣，會喺站內「我的訊息」搵你傾交收；送出之後撳下面「標記已送出」，件衫就會喺列表消失。</p>'
+      : '<button class="btn btn-red wfull" onclick="contactOwner(\''+it.id+'\')">聯絡物主</button>')
     + '<button class="btn btn-ghost wfull" style="margin-top:9px" onclick="toggleSave(event,\''+it.id+'\')">'+(saved?'取消收藏':'♥ 收藏呢件衫')+'</button>'
     + ownerBtns
-    + (isMine ? '' : '<p class="contact-note">撳「我想接收」後，請記低物主名同交收地點，再用你哋平時聯絡開嘅方法約實時間。請喺公眾地方交收，同埋準時赴約。</p>')
+    + (isOwn ? '' : '<p class="contact-note">撳「聯絡物主」就會開一個站內私人對話，你可以直接同物主傾交收時間同地點，對方回覆會即時出現。請喺公眾地方交收，同埋準時赴約。</p>')
     + '</div>';
   $("detailOverlay").classList.add("open");
 }
-function wantItem(id){
+/* ---------- 站內私聊（Firestore conversations 文件 + messages 子 collection，唔用 Firebase Auth） ---------- */
+var convListUnsubs = [];
+var convMap = {};
+var chatUnsub = null;
+var activeConvId = null;
+var activeConv = null;
+
+function tsToMs(v){
+  if(!v) return 0;
+  if(typeof v.toDate === "function"){ try { return v.toDate().getTime(); } catch(e){ return 0; } }
+  if(typeof v === "number") return v;
+  var t = new Date(v).getTime();
+  return isNaN(t) ? 0 : t;
+}
+function fmtTime(v){
+  var ms = tsToMs(v);
+  if(!ms) return "";
+  var d = new Date(ms), now = new Date();
+  var hm = d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
+  if(d.toDateString() === now.toDateString()) return hm;
+  return (d.getMonth() + 1) + "月" + d.getDate() + "日 " + hm;
+}
+function otherPartyName(conv){
+  if(!currentUser || !conv) return "對方";
+  return conv.owner_email === currentUser.email ? (conv.buyer_name || "接收者") : (conv.owner_name || "物主");
+}
+/* 撳「聯絡物主」：未登入就彈登入視窗；已登入就開／建立對話。
+   對話文件 ID = ownerEmail__buyerEmail__itemId（電郵小寫、唔用斜線） */
+function contactOwner(id){
   if(!currentUser){ closeModal("detailOverlay"); openAuth("login"); toast("登入咗先可以聯絡物主"); return; }
-  var it = null;
-  for(var i=0;i<items.length;i++){ if(String(items[i].id)===String(id)) it=items[i]; }
-  closeModal("detailOverlay");
-  toast("好選擇！請聯絡"+(it?it.owner:"物主")+"，約喺「"+(it?it.place:"交收地點")+"」交收。");
+  var it = findItem(id);
+  if(!it) return;
+  if(!db){ toast("連唔到伺服器，請檢查網絡後再試。"); return; }
+  var ownerEmail = String(it.owner_id || "").toLowerCase();
+  var buyerEmail = String(currentUser.email || "").toLowerCase();
+  if(!ownerEmail){ toast("搵唔到物主資料，暫時聯絡唔到。"); return; }
+  if(ownerEmail === buyerEmail){ toast("呢件係你自己刊登嘅衫，唔使聯絡自己。"); return; }
+  var convId = (ownerEmail + "__" + buyerEmail + "__" + it.id).replace(/\//g, "");
+  var ref = db.collection("conversations").doc(convId);
+  ref.get().then(function(doc){
+    if(doc.exists){
+      var d = doc.data() || {}; d._id = doc.id;
+      closeModal("detailOverlay");
+      openChat(convId, d);
+      return;
+    }
+    var conv = {
+      item_id: it.id, item_title: it.title,
+      owner_email: ownerEmail, owner_name: it.owner,
+      buyer_email: buyerEmail, buyer_name: currentUser.name,
+      last_message: "",
+      updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    };
+    ref.set(conv).then(function(){
+      var local = {
+        item_id: it.id, item_title: it.title,
+        owner_email: ownerEmail, owner_name: it.owner,
+        buyer_email: buyerEmail, buyer_name: currentUser.name,
+        last_message: "", updated_at: new Date(), _id: convId
+      };
+      closeModal("detailOverlay");
+      openChat(convId, local);
+    }).catch(function(err){ toast("開對話失敗：" + err.message); });
+  }).catch(function(err){ toast("開對話失敗：" + err.message); });
+}
+/* ---------- 我的訊息：列出自己有份（owner 或 buyer）嘅對話 ---------- */
+function openMessages(){
+  if(!currentUser){ openAuth("login"); toast("登入咗先可以睇訊息"); return; }
+  $("msgOverlay").classList.add("open");
+  subscribeConvList();
+  renderConvList();
+}
+function closeMsgList(){
+  $("msgOverlay").classList.remove("open");
+  convListUnsubs.forEach(function(u){ try { u(); } catch(e){} });
+  convListUnsubs = [];
+}
+function subscribeConvList(){
+  if(!db || !currentUser || convListUnsubs.length) return;
+  convMap = {};
+  var me = currentUser.email;
+  function handle(snap){
+    snap.docs.forEach(function(doc){ var d = doc.data() || {}; d._id = doc.id; convMap[doc.id] = d; });
+    renderConvList();
+  }
+  function onErr(err){ $("convList").innerHTML = '<div class="chat-empty">載入對話失敗：' + esc(err.message) + '</div>'; }
+  convListUnsubs.push(db.collection("conversations").where("owner_email", "==", me).onSnapshot(handle, onErr));
+  convListUnsubs.push(db.collection("conversations").where("buyer_email", "==", me).onSnapshot(handle, onErr));
+}
+function renderConvList(){
+  var box = $("convList");
+  if(!box || !currentUser) return;
+  var list = Object.keys(convMap).map(function(k){ return convMap[k]; });
+  list.sort(function(a, b){ return tsToMs(b.updated_at) - tsToMs(a.updated_at); });
+  if(!list.length){
+    box.innerHTML = '<div class="chat-empty">暫時未有對話。<br>睇啱衫仔之後，喺物品頁撳「聯絡物主」就可以開始傾交收。</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(c){
+    var other = otherPartyName(c);
+    return '<button class="conv-row" onclick="openChatById(\'' + c._id + '\')">'
+      + '<span class="owner-av" style="background:' + avColor(other) + '">' + esc(String(other).charAt(0)) + '</span>'
+      + '<span class="conv-main"><span class="conv-title">' + esc(c.item_title || "衫仔") + ' · ' + esc(other) + '</span>'
+      + '<span class="conv-last">' + esc(c.last_message || "（未有訊息，撳入去打個招呼）") + '</span></span>'
+      + '<span class="conv-time">' + esc(fmtTime(c.updated_at)) + '</span></button>';
+  }).join("");
+}
+function openChatById(id){
+  var c = convMap[id];
+  if(c){ openChat(id, c); return; }
+  if(!db) return;
+  db.collection("conversations").doc(id).get().then(function(doc){
+    if(doc.exists){ var d = doc.data() || {}; d._id = doc.id; openChat(id, d); }
+  }).catch(function(err){ toast("開對話失敗：" + err.message); });
+}
+/* ---------- 對話視窗：onSnapshot 即時睇到對方回覆 ---------- */
+function openChat(id, conv){
+  if(!currentUser || !db) return;
+  activeConvId = id; activeConv = conv;
+  closeMsgList();
+  $("chatOverlay").classList.add("open");
+  $("chatTitle").textContent = conv.item_title || "對話";
+  $("chatSub").textContent = "同 " + otherPartyName(conv) + " 傾緊呢件衫嘅交收";
+  $("chatMsgs").innerHTML = '<div class="chat-empty">載入緊訊息…</div>';
+  if(chatUnsub){ chatUnsub(); chatUnsub = null; }
+  chatUnsub = db.collection("conversations").doc(id).collection("messages")
+    .orderBy("created_at", "asc")
+    .onSnapshot(function(snap){
+      renderChatMsgs(snap.docs.map(function(d){ return d.data() || {}; }));
+    }, function(err){
+      $("chatMsgs").innerHTML = '<div class="chat-empty">載入訊息失敗：' + esc(err.message) + '</div>';
+    });
+  setTimeout(function(){ var inp = $("chatInput"); if(inp) inp.focus(); }, 250);
+}
+function renderChatMsgs(msgs){
+  var box = $("chatMsgs");
+  if(!box || !currentUser) return;
+  if(!msgs.length){
+    box.innerHTML = '<div class="chat-empty">未有訊息，打個招呼先啦。<br>例如問下幾時方便、喺邊度交收。</div>';
+    return;
+  }
+  var me = currentUser.email;
+  box.innerHTML = msgs.map(function(m){
+    var mine = m.sender_email === me;
+    return '<div class="bubble ' + (mine ? "me" : "them") + '">'
+      + (mine ? "" : '<span class="b-name">' + esc(m.sender_name || "") + '</span>')
+      + esc(m.text || "")
+      + '<span class="b-time">' + esc(fmtTime(m.created_at)) + '</span></div>';
+  }).join("");
+  box.scrollTop = box.scrollHeight;
+}
+function closeChat(){
+  $("chatOverlay").classList.remove("open");
+  if(chatUnsub){ chatUnsub(); chatUnsub = null; }
+  activeConvId = null; activeConv = null;
+}
+function sendChatMsg(e){
+  e.preventDefault();
+  if(!db || !currentUser || !activeConvId) return;
+  var input = $("chatInput");
+  var text = input.value.trim();
+  if(!text) return;
+  input.value = "";
+  var convRef = db.collection("conversations").doc(activeConvId);
+  convRef.collection("messages").add({
+    sender_email: currentUser.email, sender_name: currentUser.name,
+    text: text, created_at: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(function(){
+    convRef.update({
+      last_message: text,
+      updated_at: firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(function(){});
+  }).catch(function(err){
+    toast("傳送失敗：" + err.message);
+    input.value = text;
+  });
+  input.focus();
 }
 function findItem(id){
   for(var i=0;i<items.length;i++){ if(String(items[i].id)===String(id)) return items[i]; }
@@ -831,7 +1059,14 @@ function verifyOwnerToken(id){
   return db.collection("item_secrets").doc(id).get().then(function(doc){
     if(!doc.exists) return false;
     var d = doc.data() || {};
-    return d.owner_id === currentUser.email && !!d.owner_token && hashEqual(local, d.owner_token);
+    if(d.owner_id !== currentUser.email) return false;
+    /* 只認 SHA-256 雜湊：就算有人讀到 item_secrets，都攞唔返隨機憑證本身；
+       舊版明文 owner_token 欄位一律唔再接受（本站未正式有刊登，冇物主受影響），
+       讀到明文 token 亦再冇任何路徑可以用嚟改／刪衫 */
+    if(d.owner_token_hash){
+      return sha256Hex(local).then(function(h){ return hashEqual(h, d.owner_token_hash); }).catch(function(){ return false; });
+    }
+    return false;
   }).catch(function(){ return false; });
 }
 function deleteSecret(id){
@@ -937,6 +1172,7 @@ async function submitAuth(e){
 function logout(){
   clearSession();
   currentUser = null; savedIds = {};
+  closeChat(); closeMsgList(); convMap = {};
   if(favsUnsub){ favsUnsub(); favsUnsub = null; }
   viewMode = "home"; syncNav();
   $("userMenu").classList.remove("open");
@@ -949,6 +1185,7 @@ function renderAuthArea(){
     $("tabAccountLabel").textContent = "我";
     $("userMenu").innerHTML = '<div class="who"><b>'+esc(currentUser.name)+'</b><span>'+esc(currentUser.email)+'</span></div>'
       + '<button onclick="showSaved();toggleMenu()">♥ 我的收藏</button>'
+      + '<button onclick="toggleMenu();openMessages()">✉ 我的訊息</button>'
       + '<button onclick="openPost();toggleMenu()">＋ 免費分享一件衫</button>'
       + '<button onclick="logout()">登出</button>';
   } else {
@@ -995,8 +1232,10 @@ function submitPost(e){
     .then(function(ref){
       if(btn){ btn.disabled = false; btn.textContent = "免費刊登"; }
       storeOwnerToken(ref.id, ownerToken);
-      /* 憑證只存入獨立 item_secrets 文件（公開列表唔讀呢個 collection），items 文件本身唔帶憑證 */
-      db.collection("item_secrets").doc(ref.id).set({ owner_id: currentUser.email, owner_token: ownerToken }).catch(function(){});
+      /* 憑證本身只留喺物主部機；item_secrets 只存佢嘅 SHA-256 雜湊（隨機憑證反推唔返），items 文件唔帶任何憑證資料 */
+      sha256Hex(ownerToken).then(function(h){
+        return db.collection("item_secrets").doc(ref.id).set({ owner_id: currentUser.email, owner_token_hash: h });
+      }).catch(function(){});
       var local = {
         id: ref.id, owner_id: row.owner_id, owner_name: row.owner_name,
         title: row.title, category: row.category, size: row.size,
