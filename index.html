@@ -280,6 +280,10 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
 /* Mobile overrides — kept last so they win over base rules */
 .loading-line{text-align:center;padding:44px 20px;color:var(--ink-2);font-size:15px}
 .post-preview{width:100%;border-radius:14px;margin-top:10px;display:none;max-height:240px;object-fit:cover}
+.photo-box{border:1.5px dashed #f0a8c8;border-radius:14px;padding:12px;background:var(--bg-soft)}
+@media (prefers-color-scheme: dark){.photo-box{border-color:var(--line)}}
+.photo-box input[type="file"]{width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:14.5px;cursor:pointer}
+.photo-hint{font-size:12.5px;color:var(--ink-3);margin:6px 0 0;line-height:1.6}
 .owner-actions{display:flex;gap:8px;margin-top:10px}
 .owner-actions .btn{flex:1;font-size:13.5px;padding:9px 10px}
 .btn-danger{background:#fdecec;color:#a3121f}
@@ -451,7 +455,7 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
   <div class="sheet">
     <button class="x" onclick="closeModal('postOverlay')" aria-label="關閉">✕</button>
     <h2>免費分享一件衫</h2>
-    <p class="sub">填好資料就會即刻出現喺首頁。記得寫清楚尺碼同交收地點，爸媽們會快啲搵到。</p>
+    <p class="sub">填好資料就會即刻出現喺首頁。記得上載一張實物相、寫清楚尺碼同交收地點，爸媽們會快啲搵到。</p>
     <div class="form-err" id="postErr"></div>
     <form onsubmit="submitPost(event)">
       <div class="field">
@@ -488,13 +492,13 @@ footer{border-top:1px solid var(--line);padding:26px 16px 90px;text-align:center
         <input id="postPlace" type="text" placeholder="例如：氹仔花城公園門口" required>
       </div>
       <div class="field">
-        <label for="postImg">揀一張示意圖做呢件衫嘅相</label>
-        <select id="postImg">
-          <option value="0">BB連身衣／包屁衣</option>
-          <option value="1">女童裙裝</option>
-          <option value="2">男童套裝</option>
-          <option value="3">鞋襪／配飾</option>
-        </select>
+        <label for="postPhoto">上載相片（必填）</label>
+        <div class="photo-box">
+          <input id="postPhoto" type="file" accept="image/*" onchange="onPostPhotoChange(this)">
+          <p class="photo-hint">用手機相機即影，或者喺相簿揀一張實物相，其他爸媽先睇到件衫嘅真樣子。相片會自動壓縮先上載。</p>
+          <img id="postPhotoPreview" class="post-preview" alt="你上載嘅衫仔相片預覽">
+          <button type="button" class="linklike" id="postPhotoRemove" style="display:none" onclick="clearPostPhoto()">移除相片，揀過另一張</button>
+        </div>
       </div>
       <div class="field">
         <label for="postDesc">描述</label>
@@ -662,12 +666,15 @@ function imgIndexFor(it){
   return hashStr(it.id) % IMGS.length;
 }
 function displayImg(it){
+  if(it.photo_data) return it.photo_data;
   var url = it.image_url||"";
   if(url.indexOf("http")===0) return url;
   if(url.indexOf("assets/")===0) return url;
+  if(url.indexOf("data:")===0) return url;
   return IMGS[imgIndexFor(it)];
 }
 function displayAlt(it){
+  if(it.photo_data) return esc(it.title)+" 相片";
   var url = it.image_url||"";
   if(url.indexOf("http")===0) return esc(it.title)+" 相片";
   return esc(IMG_ALTS[imgIndexFor(it)]);
@@ -685,7 +692,8 @@ function normalizeRow(r){
     title: r.title||"", cat: normCat(r.category), size: r.size||"",
     cond: normCond(r.condition), area: normArea(r.district),
     place: r.pickup_place||"", desc: r.description||"",
-    owner: r.owner_name||"澳門爸媽", image_url: r.image_url||"",
+    owner: r.owner_name||"澳門爸媽", image_url: r.image_url||r.image||"",
+    photo_data: r.photo_data||"",
     created_at: r.created_at||"", ratio: RATIOS[h%RATIOS.length], pos: POSITIONS[h%POSITIONS.length]
   };
 }
@@ -1204,6 +1212,59 @@ document.addEventListener("click", function(e){
 });
 
 /* ---------- post (Firestore items) ---------- */
+/* 刊登相片：唔用 Firebase Storage，喺瀏覽器用 Canvas 壓縮（最長邊 900px、JPEG 0.72）
+   再轉 data URL 存入 items 文件嘅 photo_data 欄位 */
+var pendingPhotoData = "";
+function compressPhotoFile(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if(!w || !h){ URL.revokeObjectURL(url); reject(new Error("bad-image")); return; }
+        var scale = Math.min(1, 900 / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale));
+        var ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      } catch(err){ URL.revokeObjectURL(url); reject(err); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("bad-image")); };
+    img.src = url;
+  });
+}
+function onPostPhotoChange(input){
+  var er = $("postErr");
+  var file = input && input.files && input.files[0];
+  if(!file){ clearPostPhoto(); return; }
+  if(String(file.type||"").indexOf("image/") !== 0){
+    clearPostPhoto();
+    er.textContent = "請揀返一張相片檔案。"; er.style.display = "block";
+    return;
+  }
+  er.style.display = "none";
+  compressPhotoFile(file).then(function(dataUrl){
+    pendingPhotoData = dataUrl;
+    var prev = $("postPhotoPreview");
+    prev.src = dataUrl; prev.style.display = "block";
+    $("postPhotoRemove").style.display = "inline-block";
+  }).catch(function(){
+    clearPostPhoto();
+    er.textContent = "相片讀唔到，請再揀過另一張。"; er.style.display = "block";
+  });
+}
+function clearPostPhoto(){
+  pendingPhotoData = "";
+  var input = $("postPhoto"); if(input) input.value = "";
+  var prev = $("postPhotoPreview");
+  if(prev){ prev.removeAttribute("src"); prev.style.display = "none"; }
+  var rm = $("postPhotoRemove"); if(rm) rm.style.display = "none";
+}
 function openPost(){
   if(!currentUser){ openAuth("login"); toast("登入咗先可以免費分享衫仔"); return; }
   $("postOverlay").classList.add("open");
@@ -1213,6 +1274,11 @@ function submitPost(e){
   if(!currentUser || !db) return;
   var title = $("postTitle").value.trim();
   var er = $("postErr");
+  if(!pendingPhotoData){
+    er.textContent = "請先上載衫仔相片"; er.style.display = "block";
+    toast("請先上載衫仔相片");
+    return;
+  }
   if(title.length < 4){ er.textContent = "標題太短喇，寫清楚啲衫嘅款式同尺碼啦。"; er.style.display = "block"; return; }
   er.style.display = "none";
   var btn = e.target.querySelector('button[type="submit"]');
@@ -1224,7 +1290,8 @@ function submitPost(e){
     condition: $("postCond").value, district: $("postArea").value,
     pickup_place: $("postPlace").value.trim(),
     description: $("postDesc").value.trim() || "屋企小朋友大得快，呢件衫唔啱著喇，免費送俾有需要嘅澳門家庭。已洗乾淨，歡迎約時間面交。",
-    image_url: IMGS[parseInt($("postImg").value, 10) || 0],
+    image_url: "",
+    photo_data: pendingPhotoData,
     status: "available",
     created_at: firebase.firestore.FieldValue.serverTimestamp()
   };
@@ -1241,7 +1308,7 @@ function submitPost(e){
         title: row.title, category: row.category, size: row.size,
         condition: row.condition, district: row.district,
         pickup_place: row.pickup_place, description: row.description,
-        image_url: row.image_url, status: row.status,
+        image_url: row.image_url, photo_data: row.photo_data, status: row.status,
         created_at: new Date().toISOString()
       };
       var exists = false;
@@ -1249,6 +1316,7 @@ function submitPost(e){
       if(!exists) items.unshift(normalizeRow(local));
       closeModal("postOverlay");
       e.target.reset();
+      clearPostPhoto();
       viewMode = "home"; activeCat = "全部"; syncNav(); buildChips(); render();
       window.scrollTo({ top: 0, behavior: "smooth" });
       toast("刊登成功！你嘅衫已經出現喺首頁，其他人開同一條連結都睇到。");
